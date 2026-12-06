@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Wishlist | Zynoxis Online Shop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="page-header">
+    <div class="container">
+      <h1>My Wishlist</h1>
+      <div class="breadcrumb">Home / Wishlist</div>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container" id="wishlist-container"></div>
+  </section>
+
+  <script src="js/products.js"></script>
+  <script src="js/app.js"></script>
+  
+  <script>
+    function renderWishlistPage() {
+      const container = document.getElementById('wishlist-container');
+      const ids = getWishlist();
+      const items = PRODUCTS.filter(p => ids.includes(p.id));
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <i class="far fa-heart"></i>
+            <h3>Your wishlist is empty</h3>
+            <p style="color:var(--text-muted); margin:0.5rem 0 1.25rem;">Tap the heart icon on any product to save it here for later.</p>
+            <a href="shop.html" class="btn btn-primary">Explore Products</a>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="product-grid">
+          ${items.map(createProductCardHTML).join('')}
+        </div>
+      `;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderWishlistPage();
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('.wishlist-toggle')) {
+          setTimeout(renderWishlistPage, 50);
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>

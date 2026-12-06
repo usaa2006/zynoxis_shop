@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home | Zynoxis Online Shop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="hero-tag">New Season Collection 2026</span>
+        <h1>Elevate Your Everyday Essentials.</h1>
+        <p>Discover curated tech, minimalist timepieces, sustainable apparel, and modern home accents engineered for effortless living.</p>
+        <div class="hero-btns">
+          <a href="shop.html" class="btn btn-primary">Shop Collection <i class="fas fa-arrow-right"></i></a>
+          <a href="categories.html" class="btn btn-outline" style="color:#fff; border-color:rgba(255,255,255,0.3);">Explore Categories</a>
+        </div>
+        <div class="hero-stats">
+          <div>
+            <h3>12k+</h3>
+            <span>Happy Customers</span>
+          </div>
+          <div>
+            <h3>4.9/5</h3>
+            <span>Average Rating</span>
+          </div>
+          <div>
+            <h3>24/7</h3>
+            <span>Fast Support</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1000&q=80" alt="Modern Store Showcase">
+        <div class="hero-floating-card">
+          <i class="fas fa-shield-alt"></i>
+          <div>
+            <strong style="display:block; font-size:0.95rem;">2-Year Warranty</strong>
+            <span style="font-size:0.8rem; color:var(--text-muted);">30-day hassle-free returns</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Categories -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2>Shop by Category</h2>
+          <p>Browse our four signature lifestyle collections</p>
+        </div>
+        <a href="categories.html" class="btn btn-outline btn-sm">All Categories <i class="fas fa-arrow-right"></i></a>
+      </div>
+
+      <div class="category-grid">
+        <a href="shop.html?category=Electronics" class="category-card">
+          <div class="category-icon"><i class="fas fa-headphones"></i></div>
+          <h3>Electronics</h3>
+          <span>Audio, Keyboards &amp; Wearables</span>
+        </a>
+        <a href="shop.html?category=Fashion" class="category-card">
+          <div class="category-icon"><i class="fas fa-tshirt"></i></div>
+          <h3>Fashion</h3>
+          <span>Apparel &amp; Performance Footwear</span>
+        </a>
+        <a href="shop.html?category=Accessories" class="category-card">
+          <div class="category-icon"><i class="fas fa-clock"></i></div>
+          <h3>Accessories</h3>
+          <span>Watches, Bags &amp; Eyewear</span>
+        </a>
+        <a href="shop.html?category=Home & Living" class="category-card">
+          <div class="category-icon"><i class="fas fa-couch"></i></div>
+          <h3>Home &amp; Living</h3>
+          <span>Lighting, Decor &amp; Coffee Gear</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Products -->
+  <section class="section" style="padding-top: 1rem;">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2>Trending Right Now</h2>
+          <p>Top-rated favorites picked by our community</p>
+        </div>
+        <a href="shop.html" class="btn btn-dark btn-sm">View All Products <i class="fas fa-arrow-right"></i></a>
+      </div>
+      <div class="product-grid" id="featured-products"></div>
+    </div>
+  </section>
+
+  <!-- Promotional Banner -->
+  <section class="container">
+    <div class="promo-banner">
+      <div>
+        <h2>Mid-Season Flash Event — Up to 25% Off</h2>
+        <p>Upgrade your workspace and wardrobe with limited-time bundle savings. Apply your promo code directly at checkout.</p>
+        <a href="shop.html" class="btn btn-dark">Claim Offer Now</a>
+      </div>
+      <div class="promo-code-box">
+        <span>Use Promo Code</span>
+        <strong>SAVE15</strong>
+        <p style="font-size:0.8rem; margin-top:0.5rem; margin-bottom:0;">Instant 15% discount at checkout</p>
+      </div>
+    </div>
+  </section>
+
+  <script src="js/products.js"></script>
+  <script src="js/app.js"></script>
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const container = document.getElementById('featured-products');
+      const featured = PRODUCTS.slice(0, 8);
+      container.innerHTML = featured.map(createProductCardHTML).join('');
+    });
+  </script>
+
+</body>
+</html>

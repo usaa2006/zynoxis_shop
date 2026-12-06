@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop All Products | Zynoxis Online Shop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="page-header">
+    <div class="container">
+      <h1>Shop All Products</h1>
+      <div class="breadcrumb">Home / Shop</div>
+    </div>
+  </div>
+
+  <div class="container shop-layout">
+    <!-- Sidebar Filters -->
+    <aside class="filter-sidebar">
+      <div class="filter-group">
+        <h4>Categories</h4>
+        <ul class="filter-list" id="category-filter-list">
+          <li><label><input type="radio" name="category" value="All" checked> All Categories</label></li>
+          <li><label><input type="radio" name="category" value="Electronics"> Electronics</label></li>
+          <li><label><input type="radio" name="category" value="Fashion"> Fashion</label></li>
+          <li><label><input type="radio" name="category" value="Accessories"> Accessories</label></li>
+          <li><label><input type="radio" name="category" value="Home & Living"> Home &amp; Living</label></li>
+        </ul>
+      </div>
+
+      <div class="filter-group">
+        <h4>Max Price: $<span id="price-range-val">300</span></h4>
+        <input type="range" id="price-range" min="30" max="300" value="300" style="width:100%; accent-color:var(--accent);">
+      </div>
+
+      <div class="filter-group">
+        <h4>Availability</h4>
+        <ul class="filter-list">
+          <li><label><input type="checkbox" id="on-sale-only"> On Sale Items Only</label></li>
+        </ul>
+      </div>
+
+      <button class="btn btn-outline btn-sm" id="reset-filters-btn" style="width:100%;">Reset Filters</button>
+    </aside>
+
+    <!-- Main Product Area -->
+    <main>
+      <div class="shop-controls">
+        <input type="text" id="shop-search" class="shop-search-input" placeholder="Search by product name or keyword...">
+        <div style="display:flex; align-items:center; gap:0.75rem;">
+          <span id="results-count" style="font-size:0.88rem; color:var(--text-muted);">Showing 12 products</span>
+          <select id="sort-select" class="sort-select" aria-label="Sort products">
+            <option value="popularity">Sort by: Popularity</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="rating">Highest Rated</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="loader-wrap" id="shop-loader" style="display:none;">
+        <div class="spinner"></div>
+      </div>
+
+      <div class="product-grid" id="shop-product-grid"></div>
+    </main>
+  </div>
+
+  <script src="js/products.js"></script>
+  <script src="js/app.js"></script>
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const grid = document.getElementById('shop-product-grid');
+      const searchInput = document.getElementById('shop-search');
+      const sortSelect = document.getElementById('sort-select');
+      const priceRange = document.getElementById('price-range');
+      const priceRangeVal = document.getElementById('price-range-val');
+      const onSaleCheckbox = document.getElementById('on-sale-only');
+      const resultsCount = document.getElementById('results-count');
+      const loader = document.getElementById('shop-loader');
+
+      // Read URL params (?category=... or ?search=...)
+      const params = new URLSearchParams(window.location.search);
+      const urlCat = params.get('category');
+      const urlSearch = params.get('search');
+
+      if (urlCat) {
+        const radio = document.querySelector(`input[name="category"][value="${urlCat}"]`);
+        if (radio) radio.checked = true;
+      }
+      if (urlSearch) {
+        searchInput.value = urlSearch;
+      }
+
+      function filterAndRender() {
+        loader.style.display = 'flex';
+        grid.style.display = 'none';
+
+        setTimeout(() => {
+          const selectedCat = document.querySelector('input[name="category"]:checked').value;
+          const query = searchInput.value.toLowerCase().trim();
+          const maxPrice = Number(priceRange.value);
+          const saleOnly = onSaleCheckbox.checked;
+          const sortBy = sortSelect.value;
+
+          let filtered = PRODUCTS.filter(p => {
+            const matchCat = selectedCat === 'All' || p.category === selectedCat;
+            const matchQuery = p.name.toLowerCase().includes(query) || p.description.toLowerCase().includes(query) || p.category.toLowerCase().includes(query);
+            const matchPrice = p.price <= maxPrice;
+            const matchSale = !saleOnly || p.oldPrice !== null;
+            return matchCat && matchQuery && matchPrice && matchSale;
+          });
+
+          if (sortBy === 'price-asc') filtered.sort((a, b) => a.price - b.price);
+          else if (sortBy === 'price-desc') filtered.sort((a, b) => b.price - a.price);
+          else if (sortBy === 'rating') filtered.sort((a, b) => b.rating - a.rating);
+          else filtered.sort((a, b) => b.popularity - a.popularity);
+
+          loader.style.display = 'none';
+          grid.style.display = 'grid';
+          resultsCount.textContent = `Showing ${filtered.length} product${filtered.length === 1 ? '' : 's'}`;
+
+          if (filtered.length === 0) {
+            grid.style.display = 'block';
+            grid.innerHTML = `
+              <div class="empty-state">
+                <i class="fas fa-search"></i>
+                <h3>No matching products found</h3>
+                <p style="color:var(--text-muted); margin-top:0.4rem;">Try adjusting your search keywords or clearing filters.</p>
+              </div>
+            `;
+          } else {
+            grid.innerHTML = filtered.map(createProductCardHTML).join('');
+          }
+        }, 180);
+      }
+
+      document.querySelectorAll('input[name="category"]').forEach(r => r.addEventListener('change', filterAndRender));
+      searchInput.addEventListener('input', filterAndRender);
+      sortSelect.addEventListener('change', filterAndRender);
+      onSaleCheckbox.addEventListener('change', filterAndRender);
+      priceRange.addEventListener('input', () => {
+        priceRangeVal.textContent = priceRange.value;
+        filterAndRender();
+      });
+
+      document.getElementById('reset-filters-btn').addEventListener('click', () => {
+        document.querySelector('input[name="category"][value="All"]').checked = true;
+        searchInput.value = '';
+        priceRange.value = 300;
+        priceRangeVal.textContent = '300';
+        onSaleCheckbox.checked = false;
+        sortSelect.value = 'popularity';
+        filterAndRender();
+      });
+
+      filterAndRender();
+    });
+  </script>
+
+</body>
+</html>

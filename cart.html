@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shopping Cart | Zynoxis Online Shop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="page-header">
+    <div class="container">
+      <h1>Shopping Cart</h1>
+      <div class="breadcrumb">Home / Cart</div>
+    </div>
+  </div>
+
+  <div class="container" id="cart-page-container"></div>
+
+  <script src="js/products.js"></script>
+  <script src="js/app.js"></script>
+  
+  <script>
+    let appliedDiscount = 0;
+
+    function renderCartPage() {
+      const container = document.getElementById('cart-page-container');
+      const cart = getCart();
+
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div style="padding: 3rem 0;">
+            <div class="empty-state">
+              <i class="fas fa-shopping-bag"></i>
+              <h3>Your shopping cart is empty</h3>
+              <p style="color:var(--text-muted); margin:0.5rem 0 1.25rem;">Looks like you haven't added any items to your cart yet.</p>
+              <a href="shop.html" class="btn btn-primary">Start Shopping</a>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const totals = getCartTotals(appliedDiscount);
+      const itemsHTML = cart.map(item => {
+        const prod = PRODUCTS.find(p => p.id === item.id);
+        if (!prod) return '';
+        return `
+          <div class="cart-item">
+            <img src="${prod.image}" alt="${prod.name}">
+            <div>
+              <span class="product-cat">${prod.category}</span>
+              <h4 style="margin:0.2rem 0;"><a href="product.html?id=${prod.id}">${prod.name}</a></h4>
+              <span style="color:var(--text-muted); font-size:0.9rem;">Unit Price: $${prod.price.toFixed(2)}</span>
+            </div>
+            <div class="qty-control">
+              <button onclick="changeQty(${prod.id}, -1)">-</button>
+              <span>${item.qty}</span>
+              <button onclick="changeQty(${prod.id}, 1)">+</button>
+            </div>
+            <strong style="font-size:1.05rem;">$${(prod.price * item.qty).toFixed(2)}</strong>
+            <button class="icon-btn" onclick="deleteItem(${prod.id})" title="Remove Item" style="color:var(--danger);">
+              <i class="fas fa-trash-alt"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="cart-layout">
+          <div class="card-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+              <h3>Cart Items (${totals.itemCount})</h3>
+              <button class="btn btn-outline btn-sm" onclick="clearAllCart()">Clear Cart</button>
+            </div>
+            ${itemsHTML}
+          </div>
+
+          <div class="card-box" style="height:fit-content;">
+            <h3 style="margin-bottom:1.25rem;">Order Summary</h3>
+            <div class="summary-row">
+              <span>Subtotal</span>
+              <strong>$${totals.subtotal.toFixed(2)}</strong>
+            </div>
+            ${appliedDiscount > 0 ? `
+              <div class="summary-row" style="color:var(--success);">
+                <span>Promo Discount (15%)</span>
+                <strong>-$${totals.discount.toFixed(2)}</strong>
+              </div>
+            ` : ''}
+            <div class="summary-row">
+              <span>Estimated Shipping</span>
+              <strong>${totals.shipping === 0 ? 'FREE' : '$' + totals.shipping.toFixed(2)}</strong>
+            </div>
+            <div class="summary-row">
+              <span>Estimated Tax (8%)</span>
+              <strong>$${totals.tax.toFixed(2)}</strong>
+            </div>
+            <div class="summary-row summary-total">
+              <span>Total</span>
+              <span style="color:var(--accent);">$${totals.total.toFixed(2)}</span>
+            </div>
+
+            <form id="promo-form" style="display:flex; gap:0.5rem; margin:1.25rem 0;">
+              <input type="text" id="promo-input" placeholder="Promo code (SAVE15)" style="flex:1; padding:0.6rem 0.8rem; border:1px solid var(--border-color); border-radius:6px;">
+              <button type="submit" class="btn btn-outline btn-sm">Apply</button>
+            </form>
+
+            <a href="checkout.html" class="btn btn-primary" style="width:100%;">
+              Proceed to Checkout <i class="fas fa-lock"></i>
+            </a>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('promo-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const code = document.getElementById('promo-input').value.trim().toUpperCase();
+        if (code === 'SAVE15') {
+          appliedDiscount = 0.15;
+          showToast('Promo code SAVE15 applied (15% off)!');
+          renderCartPage();
+        } else {
+          showToast('Invalid promo code. Try SAVE15.');
+        }
+      });
+    }
+
+    function changeQty(id, delta) {
+      updateCartQty(id, delta);
+      renderCartPage();
+    }
+
+    function deleteItem(id) {
+      removeFromCart(id);
+      renderCartPage();
+    }
+
+    function clearAllCart() {
+      saveCart([]);
+      renderCartPage();
+      showToast('Shopping cart cleared');
+    }
+
+    document.addEventListener('DOMContentLoaded', renderCartPage);
+  </script>
+
+</body>
+</html>

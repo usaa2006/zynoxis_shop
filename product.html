@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Details | Zynoxis Online Shop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="page-header">
+    <div class="container">
+      <div class="breadcrumb" id="detail-breadcrumb">Home / Shop / Product Details</div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="product-detail-container"></div>
+
+    <section class="section" style="padding-top:1rem;">
+      <div class="section-header">
+        <div>
+          <h2>Related Products</h2>
+          <p>More items from the same collection</p>
+        </div>
+      </div>
+      <div class="product-grid" id="related-products"></div>
+    </section>
+  </div>
+
+  <script src="js/products.js"></script>
+  <script src="js/app.js"></script>
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const id = Number(params.get('id')) || 1;
+      const product = PRODUCTS.find(p => p.id === id) || PRODUCTS[0];
+      const isWished = getWishlist().includes(product.id);
+
+      document.title = `${product.name} | Zynoxis Online Shop`;
+      document.getElementById('detail-breadcrumb').textContent = `Home / ${product.category} / ${product.name}`;
+
+      let selectedQty = 1;
+      const container = document.getElementById('product-detail-container');
+      container.innerHTML = `
+        <div class="product-detail-grid">
+          <div class="detail-img-box">
+            <img src="${product.image}" alt="${product.name}">
+          </div>
+          <div class="detail-info">
+            <span class="product-cat">${product.category}</span>
+            <h1>${product.name}</h1>
+            <div class="product-rating">
+              <i class="fas fa-star"></i>
+              <strong>${product.rating.toFixed(1)}</strong>
+              <span>(${product.reviews} verified customer reviews)</span>
+            </div>
+
+            <div class="detail-price">
+              $${product.price.toFixed(2)}
+              ${product.oldPrice ? `<span class="price-old" style="font-size:1.1rem; margin-left:0.5rem;">$${product.oldPrice.toFixed(2)}</span>` : ''}
+            </div>
+
+            <p class="detail-desc">${product.description}</p>
+
+            <div class="detail-meta">
+              <p><strong>SKU:</strong> ${product.sku}</p>
+              <p><strong>Availability:</strong> <span style="color:var(--success); font-weight:700;">In Stock (${product.stock} units ready to ship)</span></p>
+              <p style="margin-bottom:0;"><strong>Shipping:</strong> Free Express Delivery on orders over $100</p>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
+              <div class="qty-control">
+                <button type="button" id="qty-minus">-</button>
+                <span id="qty-display">1</span>
+                <button type="button" id="qty-plus">+</button>
+              </div>
+
+              <button class="btn btn-primary" id="detail-add-cart">
+                <i class="fas fa-shopping-bag"></i> Add to Cart
+              </button>
+
+              <button class="btn btn-outline wishlist-toggle ${isWished ? 'active' : ''}" data-id="${product.id}" onclick="toggleWishlist(${product.id})" style="position:static; width:auto; height:auto; border-radius:6px; padding:0.75rem 1.1rem;">
+                <i class="${isWished ? 'fas' : 'far'} fa-heart"></i> Wishlist
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('qty-minus').addEventListener('click', () => {
+        if (selectedQty > 1) {
+          selectedQty--;
+          document.getElementById('qty-display').textContent = selectedQty;
+        }
+      });
+      document.getElementById('qty-plus').addEventListener('click', () => {
+        if (selectedQty < product.stock) {
+          selectedQty++;
+          document.getElementById('qty-display').textContent = selectedQty;
+        }
+      });
+      document.getElementById('detail-add-cart').addEventListener('click', () => {
+        addToCart(product.id, selectedQty);
+      });
+
+      const related = PRODUCTS.filter(p => p.category === product.category && p.id !== product.id).slice(0, 4);
+      document.getElementById('related-products').innerHTML = related.map(createProductCardHTML).join('');
+    });
+  </script>
+
+</body>
+</html>
